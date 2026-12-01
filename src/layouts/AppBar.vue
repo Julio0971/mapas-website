@@ -40,6 +40,21 @@ const options = ref([
     },
 ])
 
+const social_networks = [
+    {
+        icon: 'fa-brands fa-facebook',
+        link: 'https://www.facebook.com/ligart.itoax.9'
+    },
+    {
+        icon: 'fa-brands fa-youtube',
+        link: 'https://www.youtube.com/@ligartitoax512/featured'
+    },
+    {
+        icon: 'fa-solid fa-envelope',
+        link: 'mailto:itoligart@gmail.com'
+    }
+]
+
 const goToViewSection = (option: { section?: string, url?: string }) => {
     if (option.url && option.section == undefined) {
         router.push({ name: option.url })
@@ -60,6 +75,16 @@ const goToViewSection = (option: { section?: string, url?: string }) => {
 
 <template>
     <v-app-bar flat color="primary" class="py-1">
+        <v-btn
+            size="small"
+            :key="sn.icon"
+            :href="sn.link"
+            :icon="sn.icon"
+            variant="plain"
+            target="_blank"
+            v-for="sn in social_networks"
+        />
+        
         <v-spacer v-if="mobile == false" />
 
         <v-btn

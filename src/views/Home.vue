@@ -2,7 +2,6 @@
 import { useGoTo } from 'vuetify'
 import { nextTick, onMounted } from 'vue'
 import HomeWe from '../components/Home/We.vue'
-import HomeTeam from '../components/Home/Team.vue'
 import { useSectionStore } from '../store/index.ts'
 import HomeEvents from '../components/Home/Events.vue'
 import HomeContact from '../components/Home/Contact.vue'
@@ -35,8 +34,6 @@ onMounted(async () => {
     <HomeEvents />
     
     <HomePublications />
-
-    <HomeTeam />
 
     <HomeContact />
 </template>

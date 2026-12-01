@@ -58,7 +58,7 @@ const items = ref([
                         variant="flat"
                         class=" bg-surface rounded-lg h-100"
                     >
-                        <v-img src="/img/map.jpeg" />
+                        <v-img src="/img/publications.jpeg" />
 
                         <v-card-item class="text-center">
                             <v-card-title v-text="item.title" class="font-weight-medium py-3 font-size-small-custom" />
