@@ -1,11 +1,19 @@
 <script setup lang="ts">
 const items = [
     {
-        image: 'mapa4.jpg',
+        image: 'slider-1.jpeg',
         title: 'Laboratorio de análisis regional y territorial'
     },
     {
-        image: 'mapa8.jpg',
+        image: 'slider-2.jpeg',
+        title: 'Sistema de información geográfica'
+    },
+    {
+        image: 'slider-3.jpeg',
+        title: 'Laboratorio de análisis regional y territorial'
+    },
+    {
+        image: 'slider-4.jpeg',
         title: 'Sistema de información geográfica'
     },
 ]

@@ -41,8 +41,6 @@ const setMap = () => {
 
     L.control.scale().addTo(map)
     L.control.layers(bases, {}, { collapsed: false }).addTo(map)
-
-    // Cuadro con botones de registro e inicio de sesión
 }
 
 const getProjects = async () => {
@@ -82,10 +80,8 @@ const getAllLayers = async () => {
 
         all_layers.value = all_layers.value.map(al => ({
             ...al,
-            geojson: al.is_basis == 1 ? L.geoJSON(al.file as never, { onEachFeature, style }).addTo(map) : null
+            geojson: null
         }))
-
-        layers_selected.value = all_layers.value.filter(al => al.is_basis == 1).map(al => al.id)
     } catch (error) {
         useAxiosErrors(error as AxiosError)
     } finally {
@@ -156,8 +152,9 @@ onMounted(() => {
                             <v-list-item
                                 :value="layer.id"
                                 :title="layer.title"
-                                v-for="layer in project.layers.filter(l => l.is_public == 1)"
+                                v-tooltip="layer.title"
                                 :key="`${ project.title } - ${ layer.title }`"
+                                v-for="layer in project.layers.filter(l => l.is_public == 1)"
                             >
                                 <template #prepend="{ isSelected, select }">
                                     <v-list-item-action>
@@ -173,6 +170,7 @@ onMounted(() => {
                             :value="layer.id"
                             :key="layer.title"
                             :title="layer.title"
+                            v-tooltip="layer.title"
                             v-for="layer in all_layers.filter(al => al.is_basis == 1)"
                         >
                             <template #prepend="{ isSelected, select }">
@@ -213,7 +211,7 @@ onMounted(() => {
 
                         <v-divider class="my-3" />
 
-                        <v-btn color="info">
+                        <v-btn color="info" href="https://visor.mysysint.site" target="_blank">
                             Iniciar sesión
                         </v-btn>
                     </v-card-text>
