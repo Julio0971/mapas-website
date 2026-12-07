@@ -85,7 +85,11 @@ const goToViewSection = (option: { section?: string, url?: string }) => {
             v-for="sn in social_networks"
         />
         
-        <v-spacer v-if="mobile == false" />
+        <v-img
+            height="50"
+            aspect-ratio="16/9"
+            src="/img/logo_ligart1.jpg"
+        />
 
         <v-btn
             size="large"

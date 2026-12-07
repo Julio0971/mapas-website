@@ -181,15 +181,45 @@ onMounted(() => {
 
                     <v-list select-strategy="leaf" v-model:selected="layers_selected" v-else class="bg-background">
                         <template v-for="project in projects.filter(p => p.layers.filter(l => l.is_public == 1).length > 0)">
-                            <v-list-subheader class="text-label-large" :title="project.title" />
-    
+                            <v-list-group :value="project.title" fluid>
+                                <template v-slot:activator="{ props }">
+                                    <v-list-item
+                                        v-bind="props"
+                                        :title="project.title"
+                                    />
+                                </template>
+                                
+                                <v-list-item
+                                    :value="layer.id"
+                                    density="compact"
+                                    :title="layer.title"
+                                    v-tooltip="layer.title"
+                                    :key="`${ project.title } - ${ layer.title }`"
+                                    v-for="layer in project.layers.filter(l => l.is_public == 1)"
+                                >
+                                    <template #prepend="{ isSelected, select }">
+                                        <v-list-item-action>
+                                            <v-checkbox-btn :model-value="isSelected" @update:model-value="select" />
+                                        </v-list-item-action>
+                                    </template>
+                                </v-list-item>
+                            </v-list-group>
+                        </template>
+
+                        <v-list-group value="Capas base" fluid>
+                            <template v-slot:activator="{ props }">
+                                <v-list-item
+                                    v-bind="props"
+                                    title="Capas base"
+                                />
+                            </template>
+
                             <v-list-item
                                 :value="layer.id"
-                                density="compact"
+                                :key="layer.title"
                                 :title="layer.title"
                                 v-tooltip="layer.title"
-                                :key="`${ project.title } - ${ layer.title }`"
-                                v-for="layer in project.layers.filter(l => l.is_public == 1)"
+                                v-for="layer in all_layers.filter(al => al.is_basis == 1)"
                             >
                                 <template #prepend="{ isSelected, select }">
                                     <v-list-item-action>
@@ -197,23 +227,7 @@ onMounted(() => {
                                     </v-list-item-action>
                                 </template>
                             </v-list-item>
-                        </template>
-    
-                        <v-list-subheader class="text-label-large" title="Capas base" />
-    
-                        <v-list-item
-                            :value="layer.id"
-                            :key="layer.title"
-                            :title="layer.title"
-                            v-tooltip="layer.title"
-                            v-for="layer in all_layers.filter(al => al.is_basis == 1)"
-                        >
-                            <template #prepend="{ isSelected, select }">
-                                <v-list-item-action>
-                                    <v-checkbox-btn :model-value="isSelected" @update:model-value="select" />
-                                </v-list-item-action>
-                            </template>
-                        </v-list-item>
+                        </v-list-group>
                     </v-list>
                 </Transition>
             </v-col>
