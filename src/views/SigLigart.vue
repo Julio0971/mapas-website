@@ -6,9 +6,10 @@ import type { Layer, Project } from '../interfaces'
 import { getMaxTempColor, getMinTempColor, useAxiosErrors, useAxiosRequest, useHandleMultipleRequests } from '../composables'
 
 const projects = ref([] as Project[])
+const subgroups = ref([] as string[])
 const loading = ref('getting-projects')
 const layers_selected = ref([] as number[])
-const all_layers = ref([] as { id: number, title: string, is_basis: 1 | 0, file: File | null, geojson: null | L.GeoJSON }[])
+const all_layers = ref([] as { id: number, title: string, is_basis: 1 | 0, file: File | null, geojson: null | L.GeoJSON, subgroup: string | null }[])
 
 // Variable de mapa
 let map = {} as L.Map
@@ -107,15 +108,20 @@ const getAllLayers = async () => {
             const geojson = null
             const title = l.title
             const is_basis = l.is_basis
+            const subgroup = l.subgroup
             const file = responses[i] ? responses[i].data : null
 
-            return { id, title, is_basis, file, geojson }
+            return { id, title, is_basis, file, geojson, subgroup }
         })
 
         all_layers.value = all_layers.value.map(al => ({
             ...al,
             geojson: null
         }))
+
+        const s = layers.filter(l => l.subgroup).map(l => l.subgroup ?? '')
+
+        subgroups.value = [...new Set(s)]
     } catch (error) {
         useAxiosErrors(error as AxiosError)
     } finally {
@@ -206,7 +212,7 @@ onMounted(() => {
                             </v-list-group>
                         </template>
 
-                        <v-list-group value="Capas base" fluid>
+                        <v-list-group value="Capas base">
                             <template v-slot:activator="{ props }">
                                 <v-list-item
                                     v-bind="props"
@@ -214,19 +220,32 @@ onMounted(() => {
                                 />
                             </template>
 
-                            <v-list-item
-                                :value="layer.id"
-                                :key="layer.title"
-                                :title="layer.title"
-                                v-tooltip="layer.title"
-                                v-for="layer in all_layers.filter(al => al.is_basis == 1)"
+                            <v-list-group
+                                fluid
+                                :value="subgroup"
+                                v-for="subgroup in subgroups"
                             >
-                                <template #prepend="{ isSelected, select }">
-                                    <v-list-item-action>
-                                        <v-checkbox-btn :model-value="isSelected" @update:model-value="select" />
-                                    </v-list-item-action>
+                                <template v-slot:activator="{ props }">
+                                    <v-list-item
+                                        v-bind="props"
+                                        :title="subgroup"
+                                    />
                                 </template>
-                            </v-list-item>
+
+                                <v-list-item
+                                    :value="layer.id"
+                                    :key="layer.title"
+                                    :title="layer.title"
+                                    v-tooltip="layer.title"
+                                    v-for="layer in all_layers.filter(al => al.is_basis == 1 && al.subgroup == subgroup)"
+                                >
+                                    <template #prepend="{ isSelected, select }">
+                                        <v-list-item-action>
+                                            <v-checkbox-btn :model-value="isSelected" @update:model-value="select" />
+                                        </v-list-item-action>
+                                    </template>
+                                </v-list-item>
+                            </v-list-group>
                         </v-list-group>
                     </v-list>
                 </Transition>
