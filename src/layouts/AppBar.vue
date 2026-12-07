@@ -96,7 +96,10 @@ const goToViewSection = (option: { section?: string, url?: string }) => {
             @click="goToViewSection(option)"
         />
 
-        <v-spacer v-if="mobile == false" />
+        <v-img
+            src="/img/ito.png"
+            aspect-ratio="16/9"
+        />
 
         <template #append v-if="mobile">
             <v-app-bar-nav-icon @click.stop="drawer = !drawer" />

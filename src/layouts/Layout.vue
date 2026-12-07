@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import Logos from './Logos.vue'
 import AppBar from './AppBar.vue'
 import Footer from './Footer.vue'
 import SnackBar from './SnackBar.vue'
@@ -26,8 +25,6 @@ const scrollToTop = () => {
         <SnackBar />
 
         <AppBar />
-
-        <Logos />
 
         <v-fab
             app

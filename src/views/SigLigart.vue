@@ -32,7 +32,7 @@ const setMap = () => {
 
     map = L.map('map', {
         layers: [osm]
-    }).setView([23.6260333, -102.5375005], 6)
+    }).setView([17.06025, -96.72544], 8)
 
     const bases = {
         'OSM': osm,
@@ -41,6 +41,40 @@ const setMap = () => {
 
     L.control.scale().addTo(map)
     L.control.layers(bases, {}, { collapsed: false }).addTo(map)
+
+    // Cuadro con botones de registro e inicio de sesión
+    const info_box = L.control.attribution({
+        position: 'topright'
+    });
+
+    info_box.onAdd = function () {
+        const div = L.DomUtil.create('div')
+        
+        div.innerHTML = `
+            <div
+                style="background-color: rgb(239, 238, 255);"
+                class="v-alert v-theme--light v-theme-on-light v-alert--density-default v-alert--variant-flat pa-3 rounded-lg"
+            >
+                Acceso administradores
+                <hr class="v-divider v-theme--dark my-3" style="border-style: solid;" aria-orientation="horizontal">
+                <a
+                    target="_blank"
+                    href="https://visor.mysysint.site"
+                    class="v-btn v-btn--block v-btn--elevated v-theme--light bg-white v-btn--density-default v-btn--size-default v-btn--variant-elevated v-btn--density-compact"
+                >
+                    <span class="v-btn__overlay"></span>
+                    <span class="v-btn__underlay"></span>
+                    <span class="v-btn__content" data-no-activator="">
+                        Iniciar sesión
+                    </span>
+                </a>
+            </div>
+        `
+        
+        return div
+    }
+
+    info_box.addTo(map)
 }
 
 const getProjects = async () => {
@@ -141,7 +175,7 @@ onMounted(() => {
 <template>
     <v-card-text>
         <v-row>
-            <v-col cols="12" md="2">
+            <v-col cols="12" md="3" style="height: calc(100vh - 150px); overflow-y: auto;">
                 <Transition name="fade" mode="out-in">
                     <v-skeleton-loader type="card" v-if="loading == 'getting-projects'" />
 
@@ -151,6 +185,7 @@ onMounted(() => {
     
                             <v-list-item
                                 :value="layer.id"
+                                density="compact"
                                 :title="layer.title"
                                 v-tooltip="layer.title"
                                 :key="`${ project.title } - ${ layer.title }`"
@@ -183,39 +218,10 @@ onMounted(() => {
                 </Transition>
             </v-col>
 
-            <v-col cols="12" md="8">
+            <v-col cols="12" md="9">
                 <v-skeleton-loader type="card" v-if="loading == 'getting-all-layers'" />
 
                 <div id="map" />
-            </v-col>
-            
-            <v-col cols="12" md="2" class="d-flex flex-column justify-space-between">
-                <Transition mode="out-in" name="fade">
-                    <v-skeleton-loader
-                        type="article"
-                        v-if="loading == 'getting-projects'"
-                    />
-    
-                    <div v-else>
-                        <template v-for="project in projects">
-                            <h3 v-text="project.title" />
-                            <p v-text="project.description" />
-                            <p v-text="project.municipality" class="mb-3" />
-                        </template>
-                    </div>
-                </Transition>
-
-                <v-card color="#EFEEFF">
-                    <v-card-text class="text-center">
-                        Si usted conoce otra informacion geográfica que pueda complementar este mapa, le pedimos que llene el formulario.
-
-                        <v-divider class="my-3" />
-
-                        <v-btn color="info" href="https://visor.mysysint.site" target="_blank">
-                            Iniciar sesión
-                        </v-btn>
-                    </v-card-text>
-                </v-card>
             </v-col>
         </v-row>
     </v-card-text>
@@ -224,6 +230,6 @@ onMounted(() => {
 <style>
 #map {
     width: 100%;
-    height: calc(100vh - 300px);
+    height: calc(100vh - 150px);
 }
 </style>
