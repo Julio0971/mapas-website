@@ -9,7 +9,7 @@ const projects = ref([] as Project[])
 const subgroups = ref([] as string[])
 const loading = ref('getting-projects')
 const layers_selected = ref([] as number[])
-const all_layers = ref([] as { id: number, title: string, is_basis: 1 | 0, file: File | null, geojson: null | L.GeoJSON, subgroup: string | null }[])
+const all_layers = ref([] as { id: number, title: string, is_basis: 1 | 0, file: File | null, geojson: null | L.GeoJSON, subgroup: string | null, style: string | null }[])
 
 // Variable de mapa
 let map = {} as L.Map
@@ -106,12 +106,13 @@ const getAllLayers = async () => {
         all_layers.value = layers.filter(l => l.is_public == 1 || l.is_basis == 1).map((l, i) => {
             const id = l.id
             const geojson = null
+            const style = l.style
             const title = l.title
             const is_basis = l.is_basis
             const subgroup = l.subgroup
             const file = responses[i] ? responses[i].data : null
 
-            return { id, title, is_basis, file, geojson, subgroup }
+            return { id, title, is_basis, file, geojson, subgroup, style }
         })
 
         all_layers.value = all_layers.value.map(al => ({
@@ -129,28 +130,6 @@ const getAllLayers = async () => {
     }
 }
 
-const style = (feature: any) => {
-    if (feature && feature.properties && feature.properties.tmin_rango) {
-        return {
-            fillColor: getMinTempColor(feature.properties.tmin_rango),
-            fillOpacity: 0.7,
-            color: 'transparent'
-        }
-    } else if (feature && feature.properties && feature.properties.tmax_rango) {
-        return {
-            fillColor: getMaxTempColor(feature.properties.tmax_rango),
-            fillOpacity: 0.7,
-            color: 'transparent'
-        }
-    }
-
-    return {
-        fillColor: '#FFF',
-        weight: 1,
-        color: 'black'
-    }
-}
-
 const onEachFeature = (feature: any, layer: L.Layer) => {
     if (feature.properties) {
         let x = ''
@@ -165,7 +144,38 @@ const onEachFeature = (feature: any, layer: L.Layer) => {
 
 watch(() => layers_selected.value, ls => all_layers.value.forEach(al => {
     if (ls.includes(al.id) && al.geojson == null) {
-        al.geojson = L.geoJSON(al.file as never, { onEachFeature, style }).addTo(map)
+        al.geojson = L.geoJSON(al.file as never, {
+            onEachFeature,
+            style (feature: any) {
+                if (feature && feature.properties && feature.properties.tmin_rango) {
+                    return {
+                        fillColor: getMinTempColor(feature.properties.tmin_rango),
+                        fillOpacity: 0.7,
+                        color: 'transparent'
+                    }
+                } else if (feature && feature.properties && feature.properties.tmax_rango) {
+                    return {
+                        fillColor: getMaxTempColor(feature.properties.tmax_rango),
+                        fillOpacity: 0.7,
+                        color: 'transparent'
+                    }
+                }
+
+                return {
+                    fillColor: '#FFF',
+                    weight: 3,
+                    color: al.style ?? ''
+                }
+            },
+            pointToLayer (_feature: any, latlng: L.LatLng) {
+                const icon = L.icon({
+                    iconUrl: `/img/${ al.style }`,
+                    iconSize: [30, 30]
+                });
+
+                return L.marker(latlng, { icon });
+            }
+        }).addTo(map)
     } else if (!ls.includes(al.id) && al.geojson != null) {
         al.geojson.remove()
         al.geojson = null
@@ -185,7 +195,7 @@ onMounted(() => {
                 <Transition name="fade" mode="out-in">
                     <v-skeleton-loader type="card" v-if="loading == 'getting-projects'" />
 
-                    <v-list select-strategy="leaf" v-model:selected="layers_selected" v-else class="bg-background">
+                    <v-list select-strategy="leaf" open-strategy="multiple" v-model:selected="layers_selected" v-else class="bg-background">
                         <template v-for="project in projects.filter(p => p.layers.filter(l => l.is_public == 1).length > 0)">
                             <v-list-group :value="project.title" fluid>
                                 <template v-slot:activator="{ props }">
@@ -207,6 +217,15 @@ onMounted(() => {
                                         <v-list-item-action>
                                             <v-checkbox-btn :model-value="isSelected" @update:model-value="select" />
                                         </v-list-item-action>
+
+                                        <v-img
+                                            width="20"
+                                            class="me-4"
+                                            :src="`/img/${ layer.style }`"
+                                            v-if="layer.style && layer.style.includes('.png')"
+                                        />
+
+                                        <v-icon v-else-if="layer.style" icon="fas fa-cube" :color="layer.style" class="me-3" />
                                     </template>
                                 </v-list-item>
                             </v-list-group>
@@ -243,6 +262,9 @@ onMounted(() => {
                                         <v-list-item-action>
                                             <v-checkbox-btn :model-value="isSelected" @update:model-value="select" />
                                         </v-list-item-action>
+
+                                        <v-icon v-if="layer.style" icon="fas fa-cube" :color="layer.style" class="me-3" />
+                                        <v-icon v-else icon="fas fa-cube" color="#d00000" class="me-3" />
                                     </template>
                                 </v-list-item>
                             </v-list-group>
@@ -264,5 +286,9 @@ onMounted(() => {
 #map {
     width: 100%;
     height: calc(100vh - 150px);
+}
+
+.v-list-item__spacer {
+    width: 0px;
 }
 </style>

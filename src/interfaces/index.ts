@@ -13,6 +13,7 @@ export interface Layer {
     file: string
     original_filename: string
     subgroup: string | null
+    style: string | null
     is_basis: 1 | 0
     is_public: 1 | 0
     projects: Project[]
